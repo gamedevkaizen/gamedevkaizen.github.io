@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- ═══════════════════════════════════════════════════════════════
+     EDIT THESE. Everything you need to change is in this one block.
+     Links are further down, marked EDIT LINKS.
+     ═══════════════════════════════════════════════════════════════ -->
+<title>Gamedev Kaizen — building a card game in public</title>
+<meta name="description" content="Custom art, 3D models and code for a card game being built from scratch. New work posted as it happens.">
+
+<meta property="og:title" content="Gamedev Kaizen">
+<meta property="og:description" content="Building a card game from scratch. Art, models and code, posted as it happens.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#121A26">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Archivo:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --ink:#121A26;
+  --ink-deep:#0B111A;
+  --bone:#E8E0CE;
+  --bone-dim:#B9AF98;
+  --sigil:#C4527B;
+  --spell:#3E9483;
+  --rule:rgba(232,224,206,.16);
+
+  --display:"Fraunces",Georgia,serif;
+  --body:"Archivo",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  background:var(--ink);
+  color:var(--bone);
+  font-family:var(--body);
+  font-size:16px;
+  line-height:1.55;
+  /* Faint duel-field grid. Present, never legible. */
+  background-image:
+    linear-gradient(var(--rule) 1px,transparent 1px),
+    linear-gradient(90deg,var(--rule) 1px,transparent 1px);
+  background-size:76px 76px;
+  background-position:center top;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;
+  background:radial-gradient(120% 80% at 50% -10%,transparent 30%,var(--ink-deep) 100%);
+}
+
+.wrap{position:relative;max-width:860px;margin:0 auto;padding:clamp(3rem,9vw,6.5rem) clamp(1.15rem,4vw,2rem) 4rem}
+
+/* ── Masthead ─────────────────────────────────────────────── */
+.eyebrow{
+  font-family:var(--mono);font-size:.68rem;letter-spacing:.22em;
+  text-transform:uppercase;color:var(--sigil);margin:0 0 1.4rem;
+}
+h1{
+  font-family:var(--display);
+  font-weight:600;
+  font-size:clamp(2.6rem,9vw,4.6rem);
+  line-height:.95;
+  letter-spacing:-.025em;
+  margin:0 0 1.1rem;
+  font-variation-settings:"SOFT" 0,"WONK" 1;
+}
+h1 .thin{font-weight:400;font-style:italic;display:block;color:var(--bone-dim);
+  font-size:clamp(1.05rem,3.2vw,1.55rem);letter-spacing:0;line-height:1.25;margin-top:.5rem}
+.standfirst{
+  max-width:34ch;font-size:clamp(1rem,2.4vw,1.12rem);
+  color:var(--bone-dim);margin:0 0 3.2rem;
+}
+
+/* ── Cards ────────────────────────────────────────────────── */
+.deck{display:grid;gap:.85rem;grid-template-columns:repeat(2,1fr)}
+@media(max-width:620px){.deck{grid-template-columns:1fr}}
+
+.card{
+  position:relative;display:block;overflow:hidden;
+  padding:1rem 1.15rem .85rem;
+  text-decoration:none;color:inherit;
+  background:linear-gradient(158deg,rgba(232,224,206,.085),rgba(232,224,206,.03));
+  border:1px solid var(--rule);
+  /* Clipped top-right corner: the bevel of a card frame, not the frame itself. */
+  clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,0 100%);
+  transition:transform .28s cubic-bezier(.2,.7,.3,1),background .28s,border-color .28s;
+}
+.card.lead{grid-column:1/-1;padding:1.5rem 1.5rem 1.3rem}
+@media(max-width:620px){.card.lead{padding:1.25rem}}
+
+.card:hover,.card:focus-visible{
+  transform:translateY(-3px);
+  border-color:rgba(232,224,206,.34);
+  background:linear-gradient(158deg,rgba(232,224,206,.14),rgba(232,224,206,.05));
+}
+.card:focus-visible{outline:2px solid var(--sigil);outline-offset:3px}
+
+/* Foil sweep — the one flourish on the page. */
+.card::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(105deg,transparent 38%,rgba(232,224,206,.22) 50%,transparent 62%);
+  transform:translateX(-115%);
+  transition:transform .62s cubic-bezier(.22,.8,.3,1);
+}
+.card:hover::after,.card:focus-visible::after{transform:translateX(115%)}
+
+.card .attr{
+  font-family:var(--mono);font-size:.6rem;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--spell);opacity:.92;
+}
+.card.lead .attr{color:var(--sigil)}
+.card .name{
+  font-family:var(--display);font-weight:600;
+  font-size:1.28rem;letter-spacing:-.015em;margin:.28rem 0 .05rem;
+}
+.card.lead .name{font-size:clamp(1.7rem,5vw,2.1rem)}
+.card .handle{font-family:var(--mono);font-size:.78rem;color:var(--bone-dim)}
+.card .blurb{
+  font-size:.87rem;color:var(--bone-dim);margin:.55rem 0 0;max-width:44ch;
+}
+
+/* The stat line: every card in this game ends with one. */
+.statline{
+  display:flex;justify-content:space-between;align-items:baseline;gap:1rem;
+  margin-top:.75rem;padding-top:.5rem;border-top:1px solid var(--rule);
+  font-family:var(--mono);font-size:.63rem;letter-spacing:.13em;
+  text-transform:uppercase;color:var(--bone-dim);
+}
+.statline b{font-weight:500;color:var(--bone)}
+
+footer{
+  margin-top:3.4rem;padding-top:1.3rem;border-top:1px solid var(--rule);
+  font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--bone-dim);
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:.6rem;
+}
+
+/* ── Load-in ──────────────────────────────────────────────── */
+@media(prefers-reduced-motion:no-preference){
+  .rise{opacity:0;transform:translateY(11px);animation:rise .62s cubic-bezier(.2,.7,.3,1) forwards}
+  @keyframes rise{to{opacity:1;transform:none}}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <p class="eyebrow rise" style="animation-delay:.05s">改善 · continuous improvement</p>
+
+  <h1 class="rise" style="animation-delay:.1s">
+    Gamedev<br>Kaizen
+    <span class="thin">a card game, built in public</span>
+  </h1>
+
+  <p class="standfirst rise" style="animation-delay:.16s">
+    Custom art, 3D models and the code holding it together. Small progress,
+    posted as it happens.
+  </p>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       EDIT LINKS. Replace every href and @handle below.
+       To remove a platform, delete its whole <a class="card">…</a>.
+       ═══════════════════════════════════════════════════════════ -->
+  <div class="deck">
+
+    <a class="card lead rise" style="animation-delay:.22s" href="https://youtube.com/@GamedevKaizen">
+      <span class="attr">Start here</span>
+      <div class="name">YouTube</div>
+      <div class="handle">@GamedevKaizen</div>
+      <p class="blurb">Full devlogs, modelling breakdowns and the occasional
+        long look at why something took four attempts.</p>
+      <div class="statline"><span>Devlogs · Shorts</span><span><b>Weekly</b></span></div>
+    </a>
+
+    <a class="card rise" style="animation-delay:.27s" href="https://tiktok.com/@GamedevKaizen">
+      <span class="attr">Video</span>
+      <div class="name">TikTok</div>
+      <div class="handle">@GamedevKaizen</div>
+      <div class="statline"><span>Clips · Timelapses</span><span><b>Daily</b></span></div>
+    </a>
+
+    <a class="card rise" style="animation-delay:.31s" href="https://bsky.app/profile/gamedevkaizen.bsky.social">
+      <span class="attr">Build log</span>
+      <div class="name">Bluesky</div>
+      <div class="handle">@gamedevkaizen</div>
+      <div class="statline"><span>Work in progress</span><span><b>Daily</b></span></div>
+    </a>
+
+    <a class="card rise" style="animation-delay:.35s" href="https://x.com/GamedevKaizen">
+      <span class="attr">Art</span>
+      <div class="name">X</div>
+      <div class="handle">@GamedevKaizen</div>
+      <div class="statline"><span>Stills · Clips</span><span><b>Daily</b></span></div>
+    </a>
+
+    <a class="card rise" style="animation-delay:.39s" href="https://instagram.com/GamedevKaizen">
+      <span class="attr">Art</span>
+      <div class="name">Instagram</div>
+      <div class="handle">@GamedevKaizen</div>
+      <div class="statline"><span>Stills · Reels</span><span><b>Daily</b></span></div>
+    </a>
+
+    <a class="card rise" style="animation-delay:.43s" href="https://reddit.com/user/GamedevKaizen">
+      <span class="attr">Community</span>
+      <div class="name">Reddit</div>
+      <div class="handle">u/GamedevKaizen</div>
+      <div class="statline"><span>Showcase · Questions</span><span><b>Weekly</b></span></div>
+    </a>
+
+    <a class="card rise" style="animation-delay:.47s" href="https://facebook.com/GamedevKaizen">
+      <span class="attr">Video</span>
+      <div class="name">Facebook</div>
+      <div class="handle">/GamedevKaizen</div>
+      <div class="statline"><span>Reels</span><span><b>Daily</b></span></div>
+    </a>
+
+  </div>
+
+  <footer class="rise" style="animation-delay:.55s">
+    <span>Gamedev Kaizen</span>
+    <span>Not affiliated with any existing card game</span>
+  </footer>
+
+</main>
+</body>
+</html>
